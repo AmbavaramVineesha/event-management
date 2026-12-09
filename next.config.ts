@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "**.neon.tech",
+      },
+      {
+        protocol: "https",
         hostname: "res.cloudinary.com",
       },
       {
