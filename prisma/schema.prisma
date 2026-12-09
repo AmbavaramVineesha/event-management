@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ORG
+  ADMIN
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  CANCELLED
+}
+
+enum FieldType {
+  TEXT
+  TEXTAREA
+  EMAIL
+  PHONE
+  NUMBER
+  SELECT
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String
+  logoUrl      String?
+  description  String   @db.Text
+  isActive     Boolean  @default(true)
+  role         Role     @default(ORG)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  events Event[]
+}
+
+model Event {
+  id               String      @id @default(cuid())
+  orgId            String
+  organization     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name             String
+  slug             String      @unique
+  description      String      @db.Text
+  category         String
+  date             DateTime
+  startTime        String
+  endTime          String
+  mode             EventMode   @default(OFFLINE)
+  venue            String?
+  meetingUrl       String?
+  organizerName    String
+  organizerInfo    String?     @db.Text
+  contactEmail     String
+  contactPhone     String
+  bannerUrl        String?
+  logoUrl          String?
+  status           EventStatus @default(DRAFT)
+  maxRegistrations Int         @default(100)
+  regStart         DateTime
+  regEnd           DateTime
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  page             EventPage?
+  formFields       FormField[]
+  ticketCategories TicketCategory[]
+  registrations    Registration[]
+
+  @@index([orgId, status])
+  @@index([orgId, date])
+}
+
+model EventPage {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  template  String   @default("modern")
+  theme     Json
+  hero      Json
+  sections  Json
+  updatedAt DateTime @updatedAt
+}
+
+model FormField {
+  id          String    @id @default(cuid())
+  eventId     String
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  label       String
+  type        FieldType
+  placeholder String?
+  required    Boolean   @default(false)
+  options     Json?
+  order       Int       @default(0)
+  validation  Json?
+
+  @@index([eventId, order])
+}
+
+model TicketCategory {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  quantity      Int
+  order         Int            @default(0)
+  registrations Registration[]
+
+  @@index([eventId, order])
+}
+
+model Registration {
+  id               String         @id @default(cuid())
+  eventId          String
+  event            Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategoryId String
+  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+  regCode          String         @unique
+  participantName  String?
+  participantEmail String?
+  participantPhone String?
+  answers          Json
+  createdAt        DateTime       @default(now())
+
+  @@index([eventId, createdAt])
+  @@index([eventId, ticketCategoryId])
+  @@index([eventId, participantEmail])
+}
