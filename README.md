@@ -9,11 +9,11 @@ A full-stack multi-tenant event management and registration platform where organ
 | Layer | Choice | Why |
 | :--- | :--- | :--- |
 | **Framework** | Next.js 16 (App Router) + TypeScript | Unifies frontend UI, server-rendered public landing pages (`/event/[slug]`), and REST API route handlers in one type-safe codebase. |
-| **Database & ORM** | PostgreSQL + Prisma ORM | Relational schema enforces organization → event → ticket → registration integrity, while JSONB columns cleanly store flexible page sections and dynamic form answers. |
+| **Database & ORM** | Neon PostgreSQL + Prisma ORM | Relational schema enforces organization → event → ticket → registration integrity, using Neon's pooled `DATABASE_URL` at runtime and `DATABASE_URL_UNPOOLED` for migrations. JSONB columns store flexible page sections and dynamic form answers. |
 | **Authentication** | `bcryptjs` + HTTP-only JWT (`jose`) | Passwords are salted and hashed with bcrypt; session tokens live in `httpOnly`, `sameSite=lax` cookies verified on both proxy middleware and server queries. |
 | **Validation** | Zod + React Hook Form | Shared schemas (`src/lib/validations.ts`, `src/lib/dynamic-form.ts`) validate identically on both client and server. |
 | **Styling & UI** | Tailwind CSS v4 + Lucide Icons + Sonner | Responsive mobile/tablet/desktop UI with clean loading skeletons, empty states, and toast feedback. |
-| **Uploads** | Cloudinary (with local `/public/uploads` dev fallback) | Ensures uploaded organization logos, event banners, speaker photos, and sponsor logos persist in cloud deployments like Vercel. |
+| **Uploads** | Neon Object Storage (`@aws-sdk/client-s3`) | Stores uploaded logos, banners, speaker photos, and sponsor logos in Neon's private S3-compatible `uploads` bucket (`forcePathStyle: true`) and serves them via `/api/storage/[...key]`, with Cloudinary and local `/public/uploads` fallbacks. |
 | **Email** | Nodemailer (SMTP) | Works with Mailtrap, Gmail SMTP, or Resend SMTP; dispatched asynchronously in `try/catch` so email failures never block registrations. |
 | **QR Tickets** | `qrcode` | Generates scannable ticket QR codes on the confirmation page with PNG download and print support. |
 
@@ -128,7 +128,7 @@ cd eventmanagemnet
 npm install
 cp .env.example .env
 ```
-Update `.env` with your `DATABASE_URL` and a strong `JWT_SECRET` (at least 32 characters). Cloudinary and SMTP variables are optional in local development (images fall back to `public/uploads/` and emails log cleanly if SMTP is omitted).
+Update `.env` with your Neon `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, Neon Object Storage `AWS_*` credentials (or pull them automatically via `neon deploy`), and a strong `JWT_SECRET` (at least 32 characters). If neither Neon Object Storage nor Cloudinary variables are set, uploads fall back to `public/uploads/`; emails log cleanly if SMTP is omitted.
 
 ### 3. Push Schema & Seed Demo Data
 ```bash
@@ -184,7 +184,7 @@ Seeded public event link: `/event/techfest-2027`
 
 ### Skipped Items & Known Notes
 - Drag-and-drop section reordering and file-upload custom form fields were skipped in favor of reliable Up/Down reordering and rock-solid core modules.
-- When `CLOUDINARY_*` environment variables are not set, uploads store locally in `public/uploads/` (suitable for local development; configure Cloudinary in `.env` for Vercel/serverless deployments).
+- When Neon Object Storage (`AWS_*`) and `CLOUDINARY_*` environment variables are not set, uploads store locally in `public/uploads/` (suitable for local development; Neon Object Storage is active in production via `neon.ts` and `/api/storage/[...key]`).
 
 ---
 
