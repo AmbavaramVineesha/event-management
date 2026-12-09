@@ -132,7 +132,7 @@ model Registration {
   eventId          String
   event            Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
   ticketCategoryId String
-  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Cascade)
   regCode          String         @unique
   participantName  String?
   participantEmail String?
