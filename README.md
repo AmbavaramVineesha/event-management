@@ -1,4 +1,14 @@
 # EventHub — Event Management & Registration Platform
+A web-based Event Management System.
+
+## Live Demo
+**[Click here to view the Live Website](https://event-management-d1uz.vercel.app/)**
+
+## Technologies Used
+- Frontend: React
+- Backend: Node.js
+- Database: PostgreSQL (Neon)
+- Deployment: Vercel
 
 A full-stack multi-tenant event management and registration platform where organizations sign up, create events, design custom no-code landing pages, configure dynamic registration forms and free ticket tiers, collect registrations with transactional capacity enforcement, and manage participants from an organizer dashboard.
 
