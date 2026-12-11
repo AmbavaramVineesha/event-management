@@ -4,6 +4,9 @@ A web-based Event Management System.
 ## Live Demo
 **[Click here to view the Live Website](https://event-management-d1uz.vercel.app/)**
 
+## Demo Video
+https://github.com/user-attachments/assets/0fc8a8f0-a04b-46c7-a2b5-be5fb034616e
+
 ## Technologies Used
 - Frontend: React
 - Backend: Node.js
